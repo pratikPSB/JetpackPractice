@@ -14,7 +14,7 @@ class MainApplication : Application() {
 
         startKoin {
             androidLogger(level = if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
-            modules(DiModules.apiModule, DiModules.repositoryModule, DiModules.viewModelModule)
+            modules(DiModules.networkModule, DiModules.repositoryModule, DiModules.viewModelModule)
         }
     }
 }

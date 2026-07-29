@@ -1,6 +1,5 @@
 package com.psb.jetpack.practice.features.userRepos
 
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,7 +13,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
+import com.psb.jetpack.practice.data.network.Resource
+import com.psb.jetpack.practice.data.utils.openUrlSafely
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -29,32 +29,30 @@ fun UserReposScreen(
         viewModel.getUserRepos("pratikPSB")
     }
     Box(modifier = modifier) {
-        when {
-            response.status.isLoading() -> {
+        when (response) {
+            Resource.Loading -> {
                 CircularProgressIndicator()
             }
 
-            response.status.isSuccessful() -> {
+            is Resource.Success -> {
                 LazyColumn {
-                    items(response.data.orEmpty()) { repo ->
+                    items(response.data) { repo ->
                         ListItem(
                             headlineContent = { Text(repo.name) },
                             supportingContent = { Text(repo.size.toString()) },
                             modifier = Modifier.clickable {
-                                Intent(Intent.ACTION_VIEW, repo.htmlUrl.toUri()).also { intent ->
-                                    context.startActivity(intent)
-                                }
+                                context.openUrlSafely(repo.htmlUrl)
                             }
                         )
-                        if (repo != response.data.orEmpty().last()) {
+                        if (repo != response.data.last()) {
                             HorizontalDivider()
                         }
                     }
                 }
             }
 
-            response.status.isError() -> {
-                Text("Error occurred while fetching repositories.")
+            is Resource.Error -> {
+                Text(response.message)
             }
         }
     }

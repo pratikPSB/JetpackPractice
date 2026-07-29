@@ -7,7 +7,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
-open class BaseRepository {
+abstract class BaseRepository {
     private var currentJob: Job? = null
 
     protected suspend fun <T> safeApiCall(apiCall: suspend () -> T): Resource<T> {
@@ -19,12 +19,12 @@ open class BaseRepository {
 
             try {
                 if (!coroutineContext.isActive) {
-                    return@withContext Resource.Companion.error("Request cancelled")
+                    return@withContext Resource.Error("Request cancelled")
                 }
-                Resource.success(apiCall.invoke())
+                Resource.Success(apiCall.invoke())
             } catch (throwable: Throwable) {
                 val errorMessage = ApiErrorParser.parseError(throwable)
-                Resource.Companion.error(errorMessage)
+                Resource.Error(errorMessage)
             }
         }
 

@@ -15,13 +15,13 @@ import org.koin.core.annotation.KoinViewModel
 class UserReposViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _repositoryResponseModel: MutableStateFlow<Resource<RepositoryResponseModel>> =
-        MutableStateFlow(Resource.loading())
+        MutableStateFlow(Resource.Loading)
     val repositoryResponseModel: StateFlow<Resource<RepositoryResponseModel>> =
         _repositoryResponseModel.asStateFlow()
 
     fun getUserRepos(user: String) {
         viewModelScope.launch {
-            _repositoryResponseModel.value = Resource.loading()
+            _repositoryResponseModel.value = Resource.Loading
             _repositoryResponseModel.value = userRepository.getUserRepos(user)
         }
     }
